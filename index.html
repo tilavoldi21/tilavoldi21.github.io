@@ -3,116 +3,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D Kabutar Anatomiyasi | Interaktiv Laboratoriya</title>
+    <title>3D Kabutar Laboratoriyasi</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
         body {
             font-family: 'Segoe UI', system-ui, sans-serif;
-            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
-            color: #f8fafc;
-            overflow: hidden;
-            width: 100vw;
-            height: 100vh;
+            background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+            color: #f8fafc; overflow: hidden; width: 100vw; height: 100vh;
         }
         #canvas-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
-        
-        /* Yuqori panel */
         .top-bar {
-            position: absolute; top: 15px; left: 15px; right: 15px; z-index: 10;
+            position: absolute; top: 12px; left: 12px; right: 12px; z-index: 10;
             display: flex; justify-content: space-between; align-items: center; pointer-events: none;
         }
         .title-box {
-            background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(10px);
-            padding: 10px 18px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px);
+            padding: 10px 16px; border-radius: 14px; border: 1px solid rgba(56,189,248,0.3);
             pointer-events: auto;
         }
-        .title-box h1 { font-size: 1.1rem; color: #38bdf8; }
-        .title-box p { font-size: 0.8rem; color: #94a3b8; }
-
+        .title-box h1 { font-size: 1.05rem; color: #38bdf8; }
+        .title-box p { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
         .btn-icon {
-            background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.2);
             color: white; width: 44px; height: 44px; border-radius: 12px;
             font-size: 1.2rem; cursor: pointer; pointer-events: auto;
-            display: flex; align-items: center; justify-content: center;
         }
-
-        /* Pastki boshqaruv paneli (Elektron doska va telefon uchun qulay) */
         .controls-wrapper {
-            position: absolute; bottom: 15px; left: 15px; right: 15px; z-index: 10;
-            display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+            position: absolute; bottom: 12px; left: 10px; right: 10px; z-index: 10;
+            display: flex; flex-direction: column; gap: 8px; pointer-events: none;
         }
         .panel-row {
-            display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
-            justify-content: center; pointer-events: auto;
+            display: flex; gap: 8px; overflow-x: auto; padding: 2px 4px;
+            justify-content: flex-start; pointer-events: auto;
         }
+        @media (min-width: 768px) { .panel-row { justify-content: center; } }
         .panel-row::-webkit-scrollbar { display: none; }
-
         .mode-btn {
-            background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(8px);
+            background: rgba(30, 41, 59, 0.9); backdrop-filter: blur(8px);
             border: 1px solid rgba(255,255,255,0.15); color: #e2e8f0;
-            padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+            padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; font-weight: 600;
             cursor: pointer; white-space: nowrap; transition: 0.2s;
         }
-        .mode-btn.active { background: #0284c7; border-color: #38bdf8; color: white; box-shadow: 0 0 15px rgba(56,189,248,0.4); }
-        .action-btn { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #6ee7b7; }
-        .action-btn:active { transform: scale(0.95); }
-
-        /* Ma'lumot oynasi */
+        .mode-btn.active { background: #0284c7; border-color: #38bdf8; color: white; box-shadow: 0 0 12px rgba(56,189,248,0.5); }
+        .action-btn { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #6ee7b7; }
+        .action-btn:active { transform: scale(0.94); }
         #info-card {
-            position: absolute; top: 80px; right: 15px; width: 260px; z-index: 10;
-            background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px);
-            border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 14px;
-            padding: 14px; display: none;
+            position: absolute; top: 75px; right: 12px; width: 255px; z-index: 10;
+            background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 14px;
+            padding: 12px; display: none;
         }
-        #info-card h3 { color: #38bdf8; font-size: 1rem; margin-bottom: 6px; }
-        #info-card p { font-size: 0.85rem; line-height: 1.4; color: #cbd5e1; }
+        #info-card h3 { color: #38bdf8; font-size: 0.95rem; margin-bottom: 4px; }
+        #info-card p { font-size: 0.82rem; line-height: 1.4; color: #cbd5e1; }
+        .close-info { float: right; cursor: pointer; color: #94a3b8; font-weight: bold; }
     </style>
-    <!-- Three.js va OrbitControls kutubxonalari -->
     <script src="https://cloudflare.com"></script>
     <script src="https://jsdelivr.net"></script>
 </head>
 <body>
-
     <div id="canvas-container"></div>
-
     <div class="top-bar">
         <div class="title-box">
             <h1>🕊️ 3D Kabutar Laboratoriyasi</h1>
-            <p id="status-text">Aylantirish: 1 barmoq | Yaqinlashtirish: 2 barmoq</p>
+            <p id="status-text">Kabutar tana qismlariga barmoq tekkizing</p>
         </div>
-        <button class="btn-icon" onclick="toggleFullscreen()" title="To'liq ekran">⛶</button>
+        <button class="btn-icon" onclick="toggleFullscreen()">⛶</button>
     </div>
-
     <div id="info-card">
+        <span class="close-info" onclick="this.parentElement.style.display='none'">✕</span>
         <h3 id="organ-title">Organ nomi</h3>
-        <p id="organ-desc">Bu yerda tanlangan organ haqida ilmiy ma'lumot chiqadi.</p>
+        <p id="organ-desc">Ma'lumot</p>
     </div>
-
     <div class="controls-wrapper">
-        <!-- Interaktiv harakatlar -->
         <div class="panel-row">
             <button class="mode-btn action-btn" onclick="feedPigeon()">🌾 Don sepish</button>
             <button class="mode-btn action-btn" onclick="drinkWater()">💧 Suv ichish</button>
-            <button class="mode-btn action-btn" onclick="toggleFly()">🪽 Uchish / Nafas</button>
+            <button class="mode-btn action-btn" onclick="toggleFly()">🪽 Uchish</button>
             <button class="mode-btn action-btn" onclick="playCooSound()">🔊 Ovoz</button>
         </div>
-        <!-- Anatomik qatlamlar -->
         <div class="panel-row">
             <button class="mode-btn active" onclick="setLayer('normal', this)">🕊️ Tashqi</button>
             <button class="mode-btn" onclick="setLayer('xray', this)">🦴 Rentgen</button>
             <button class="mode-btn" onclick="setLayer('muscles', this)">💪 Muskullar</button>
-            <button class="mode-btn" onclick="setLayer('blood', this)">❤️ Qon aylanish</button>
-            <button class="mode-btn" onclick="setLayer('respiratory', this)">🫁 Nafas olish</button>
+            <button class="mode-btn" onclick="setLayer('blood', this)">❤️ Qon</button>
+            <button class="mode-btn" onclick="setLayer('respiratory', this)">🫁 Nafas</button>
             <button class="mode-btn" onclick="setLayer('digestive', this)">🌾 Ovqat hazm</button>
         </div>
     </div>
-
     <script>
-        // --- 1-QISM: 3D SAHNA VA KAMERA ---
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.set(0, 1.5, 5);
+        camera.position.set(3.2, 1.8, 3.8);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -121,54 +103,306 @@
 
         const controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
-        controls.dampingFactor = 0.05;
-        controls.minDistance = 1.5;
-        controls.maxDistance = 12;
+        controls.target.set(0, 0.75, 0);
 
-        // Yorug'liklar
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-        scene.add(ambientLight);
-        const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-        dirLight.position.set(5, 8, 5);
+        scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+        dirLight.position.set(4, 7, 5);
         scene.add(dirLight);
+        scene.add(new THREE.GridHelper(6, 12, 0x38bdf8, 0x1e293b));
 
-        // Vaqtinchalik sinov kubi (Keyingi qadamda o'rniga 3D Kabutar keladi)
-        const testGeo = new THREE.BoxGeometry(1, 1, 1);
-        const testMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, wireframe: true });
-        const testMesh = new THREE.Mesh(testGeo, testMat);
-        scene.add(testMesh);
+        const pigeonGroup = new THREE.Group();
+        scene.add(pigeonGroup);
+        const outerParts = [], interactiveMeshes = [];
 
-        // To'liq ekran funksiyasi
-        function toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {});
-            } else {
-                document.exitFullscreen();
-            }
+        function registerPart(mesh, name, desc, isOuter = true) {
+            mesh.userData = { name, desc };
+            interactiveMeshes.push(mesh);
+            if (isOuter) outerParts.push(mesh);
         }
 
-        // Keyingi qismlar uchun bo'sh funksiyalar (Xato bermasligi uchun)
+        // Tashqi tana materiallari
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6, transparent: true, opacity: 1 });
+        const neckMat = new THREE.MeshStandardMaterial({ color: 0x6366f1, metalness: 0.3, roughness: 0.4, transparent: true, opacity: 1 });
+        const wingMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.7, transparent: true, opacity: 1 });
+        const legMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.5, transparent: true, opacity: 1 });
+
+        const torsoGeo = new THREE.SphereGeometry(0.65, 24, 24);
+        torsoGeo.scale(0.85, 0.9, 1.45);
+        const torso = new THREE.Mesh(torsoGeo, bodyMat);
+        torso.position.set(0, 0.85, 0); torso.rotation.x = -0.25;
+        pigeonGroup.add(torso);
+        registerPart(torso, "Tana va kontur patlar", "Tanani issiq saqlaydi va uchishda silliq aerodinamik shakl beradi.");
+
+        const headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.25, 0.7);
+        pigeonGroup.add(headGroup);
+
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 0.55, 20), neckMat);
+        neck.position.set(0, 0.2, 0.05); neck.rotation.x = 0.2;
+        headGroup.add(neck);
+        registerPart(neck, "Bo'yin patlari", "Yorug'lik sinishi hisobiga yashil va binafsha rangda tovlanadi.");
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 20), bodyMat);
+        head.position.set(0, 0.52, 0.15);
+        headGroup.add(head);
+        registerPart(head, "Bosh qismi", "Yurish va uchish paytida ko'rish tasvirini barqarorlashtiradi.");
+
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.32, 16), new THREE.MeshStandardMaterial({ color: 0x334155, transparent: true, opacity: 1 }));
+        beak.rotation.x = Math.PI / 2 + 0.15; beak.position.set(0, 0.48, 0.48);
+        headGroup.add(beak);
+        registerPart(beak, "Tumshuq", "Kabutarlar suvni boshini ko'tarmay, naycha kabi so'rib icha oladigan noyob qushlardir.");
+
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+        eyeL.position.set(0.21, 0.55, 0.22);
+        const eyeR = eyeL.clone(); eyeR.position.x = -0.21;
+        headGroup.add(eyeL, eyeR);
+        registerPart(eyeL, "Ko'zlar", "340 daraja burchak ostida ko'ra oladi va ultrabinafsha nurlarni ham sezadi.");
+
+        const wingGeo = new THREE.SphereGeometry(0.5, 20, 20);
+        wingGeo.scale(0.22, 0.75, 1.7);
+        const leftWing = new THREE.Group(); leftWing.position.set(0.52, 0.95, 0.1);
+        const lWingM = new THREE.Mesh(wingGeo, wingMat); lWingM.position.set(0.05, -0.1, -0.35); lWingM.rotation.x = -0.2;
+        leftWing.add(lWingM); pigeonGroup.add(leftWing);
+        registerPart(lWingM, "Chap qanot", "Qoquv patlari havoda ko'tarish kuchini hosil qiladi.");
+
+        const rightWing = new THREE.Group(); rightWing.position.set(-0.52, 0.95, 0.1);
+        const rWingM = lWingM.clone(); rWingM.position.x = -0.05;
+        rightWing.add(rWingM); pigeonGroup.add(rightWing);
+        registerPart(rWingM, "O'ng qanot", "Suyaklari ichi havo bilan to'lgan (pnevmatik) bo'lib, juda yengil.");
+
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.06, 1.1), wingMat);
+        tail.position.set(0, 0.55, -1.15); tail.rotation.x = -0.35;
+        pigeonGroup.add(tail);
+        registerPart(tail, "Dum (Rul patlari)", "Uchish yo'nalishini o'zgartirish va qo'nishda tormozlanish uchun xizmat qiladi.");
+
+        [-0.24, 0.24].forEach(x => {
+            const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.45, 10), legMat);
+            shin.position.set(x, 0.23, -0.05);
+            const foot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.28), legMat);
+            foot.position.set(x, 0.02, 0);
+            pigeonGroup.add(shin, foot);
+            registerPart(foot, "Panjalar (4 barmoqli)", "3 ta barmog'i oldinga, 1 tasi orqaga qaragan bo'lib, shoxlarni mahkam ushlaydi.");
+        });
+
+        // Ichki anatomik qatlamlar
+        const layers = { xray: new THREE.Group(), muscles: new THREE.Group(), blood: new THREE.Group(), respiratory: new THREE.Group(), digestive: new THREE.Group() };
+        Object.values(layers).forEach(g => { g.visible = false; pigeonGroup.add(g); });
+
+        // Skelet
+        const boneMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3 });
+        const skullB = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 16), boneMat); skullB.position.set(0, 1.77, 0.85);
+        const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.4, 12), boneMat); spine.position.set(0, 0.95, 0.05); spine.rotation.x = 1.25;
+        const keel = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.85), boneMat); keel.position.set(0, 0.58, 0.12); keel.rotation.x = -0.2;
+        registerPart(keel, "To'sh toji suyagi (Kil)", "Uchish muskullari birikadigan baland suyak qirrasi.", false);
+        const ribs = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, wireframe: true }));
+        ribs.scale.set(0.8, 0.75, 1.2); ribs.position.set(0, 0.85, 0.05);
+        layers.xray.add(skullB, spine, keel, ribs);
+
+        // Muskullar
+        const pecMuscle = new THREE.Mesh(new THREE.SphereGeometry(0.52, 20, 20), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 }));
+        pecMuscle.scale.set(0.95, 0.75, 1.25); pecMuscle.position.set(0, 0.68, 0.12);
+        registerPart(pecMuscle, "Ko'krak muskullari", "Tana vaznining 20-25% qismini tashkil etib, qanotlarni harakatlantiradi.", false);
+        layers.muscles.add(pecMuscle);
+
+        // Qon aylanish
+        const heart = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d }));
+        heart.scale.set(0.85, 1.15, 0.85); heart.position.set(0, 0.82, 0.28);
+        registerPart(heart, "4 kamerali yurak", "Tinch holatda 160-200, uchishda 600 martagacha uradi! Qon aralashmaydi.", false);
+        const aorta = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 10), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+        aorta.position.set(0.03, 0.92, 0.05); aorta.rotation.x = 1.35;
+        const vein = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 10), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
+        vein.position.set(-0.03, 0.90, 0.05); vein.rotation.x = 1.35;
+        layers.blood.add(heart, aorta, vein);
+
+        // Nafas olish
+        const lungs = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.18, 0.35), new THREE.MeshStandardMaterial({ color: 0xf472b6 }));
+        lungs.position.set(0, 0.98, 0.05);
+        registerPart(lungs, "O'pka va 9 ta havo xaltachasi", "Ikki marta nafas olish: havo kirganda ham, chiqqanda ham o'pkadan o'tadi.", false);
+        const airSacs = new THREE.Group();
+        [[-0.22, 0.78, -0.25], [0.22, 0.78, -0.25], [-0.18, 0.85, 0.32], [0.18, 0.85, 0.32]].forEach(p => {
+            const sac = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
+            sac.position.set(...p); airSacs.add(sac);
+        });
+        layers.respiratory.add(lungs, airSacs);
+
+        // Ovqat hazm qilish
+        const esoph = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 10), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+        esoph.position.set(0, 1.35, 0.62); esoph.rotation.x = 0.25;
+        const crop = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24 }));
+        crop.position.set(0, 0.98, 0.52);
+        registerPart(crop, "Jig'ildon (Zob)", "Don bu yerda yumshaydi, bola ochgan davrda esa 'qush suti' ishlab chiqaradi.", false);
+        const gizzard = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+        gizzard.position.set(0, 0.72, -0.05);
+        registerPart(gizzard, "Muskulli oshqozon", "Tish o'rniga mayda toshchalar yordamida donlarni maydalaydi.", false);
+        const intest = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.04, 10, 20), new THREE.MeshStandardMaterial({ color: 0xfb923c }));
+        intest.position.set(0, 0.68, -0.35);
+        layers.digestive.add(esoph, crop, gizzard, intest);
+        // --- 3-BO'LAK: HARAKATLAR, DON/SUV, OVOZ VA ANIMATSIYA ---
+        let isFlying = false, touchTimer = 0, feedTimer = 0, drinkTimer = 0;
+
+        // Yerdagi don va suv idishi
+        const grainGroup = new THREE.Group();
+        scene.add(grainGroup);
+        const waterBowl = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.25, 0.08, 20),
+            new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.85 })
+        );
+        waterBowl.position.set(0, 0.04, 1.35);
+        waterBowl.visible = false;
+        scene.add(waterBowl);
+
+        // Ovqat hazm bo'lishidagi harakatlanuvchi don zarrasi
+        const foodBolus = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04 }));
+        foodBolus.visible = false;
+        pigeonGroup.add(foodBolus);
+
+        // Teginish (Touch/Click) reaksiyasi
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        window.addEventListener('pointerdown', (e) => {
+            if (e.target.tagName !== 'CANVAS') return;
+            pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(interactiveMeshes);
+            if (hits.length > 0) {
+                const obj = hits[0].object;
+                document.getElementById('info-card').style.display = 'block';
+                document.getElementById('organ-title').innerText = obj.userData.name;
+                document.getElementById('organ-desc').innerText = obj.userData.desc;
+                touchTimer = 1.0;
+                playCooSound(true);
+            }
+        });
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+            else document.exitFullscreen();
+        }
+
         function setLayer(mode, btn) {
             document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-            if(btn) btn.classList.add('active');
-            document.getElementById('status-text').innerText = "Tanlangan rejim: " + mode.toUpperCase();
+            if (btn) btn.classList.add('active');
+            Object.keys(layers).forEach(k => { layers[k].visible = (k === mode); });
+            const op = (mode === 'normal') ? 1.0 : 0.18;
+            outerParts.forEach(p => { p.material.opacity = op; });
+            const names = {
+                normal: "Tashqi ko'rinish (Tana qismlariga bosing)",
+                xray: "Rentgen: G'ovak suyaklar va to'sh toji (kil)",
+                muscles: "Muskullar: Kuchli ko'krak muskullari",
+                blood: "Qon aylanish: 4 kamerali yurak va tomirlar",
+                respiratory: "Nafas olish: O'pka va havo xaltachalari",
+                digestive: "Ovqat hazm qilish: Jig'ildon va muskulli oshqozon"
+            };
+            document.getElementById('status-text').innerText = names[mode] || "";
         }
-        function feedPigeon() { document.getElementById('status-text').innerText = "🌾 Don sepildi..."; }
-        function drinkWater() { document.getElementById('status-text').innerText = "💧 Suv ichmoqda..."; }
-        function toggleFly() { document.getElementById('status-text').innerText = "🪽 Qanot harakati..."; }
-        function playCooSound() { document.getElementById('status-text').innerText = "🔊 G'u-g'u..."; }
 
-        // Ekran o'lchami o'zgarganda
+        function feedPigeon() {
+            isFlying = false; waterBowl.visible = false;
+            grainGroup.clear();
+            const gMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
+            for (let i = 0; i < 14; i++) {
+                const g = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), gMat);
+                g.position.set((Math.random() - 0.5) * 0.5, 0.03, 1.1 + (Math.random() - 0.5) * 0.4);
+                grainGroup.add(g);
+            }
+            feedTimer = 4.0;
+            setLayer('digestive', document.querySelectorAll('.mode-btn')[9]);
+            document.getElementById('status-text').innerText = "🌾 Don cho'qib, jig'ildon va oshqozonga o'tmoqda...";
+        }
+
+        function drinkWater() {
+            isFlying = false; grainGroup.clear();
+            waterBowl.visible = true;
+            drinkTimer = 3.0;
+            document.getElementById('status-text').innerText = "💧 Tumshug'i bilan suvni so'rib ichmoqda...";
+        }
+
+        function toggleFly() {
+            isFlying = !isFlying;
+            document.getElementById('status-text').innerText = isFlying
+                ? "🪽 Uchish rejimi: Yurak urishi (600 zarba/daq) va nafas tezlashdi!"
+                : "🕊️ Tinch holatga qaytdi";
+        }
+
+        // Kod orqali tabiiy kabutar g'ug'ulashi (Web Audio API)
+        function playCooSound(soft = false) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                const now = ctx.currentTime;
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(430, now + 0.15);
+                osc.frequency.exponentialRampToValueAtTime(310, now + 0.45);
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(soft ? 0.12 : 0.25, now + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(now); osc.stop(now + 0.52);
+            } catch (e) {}
+            if (!soft) touchTimer = 0.8;
+        }
+
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // Asosiy animatsiya sikli
+        const clock = new THREE.Clock();
         function animate() {
             requestAnimationFrame(animate);
-            testMesh.rotation.y += 0.01;
+            const t = clock.getElapsedTime();
+
+            // Yurak urishi va havo xaltachalari pulsatsiyasi
+            const pulseSpeed = isFlying ? 18 : 6;
+            const heartScale = 1 + Math.sin(t * pulseSpeed) * 0.18;
+            heart.scale.set(0.85 * heartScale, 1.15 * heartScale, 0.85 * heartScale);
+            airSacs.children.forEach((sac, i) => {
+                const s = 1 + Math.sin(t * (pulseSpeed * 0.6) + i) * 0.22;
+                sac.scale.set(s, s, s);
+            });
+
+            // Don yeyish va hazm yo'li animatsiyasi
+            if (feedTimer > 0) {
+                feedTimer -= 0.016;
+                headGroup.rotation.x = 0.65 + Math.sin(t * 22) * 0.25;
+                foodBolus.visible = true;
+                const progress = 1 - (feedTimer / 4.0);
+                if (progress < 0.35) {
+                    foodBolus.position.set(0, 1.5 - progress * 1.4, 0.7 - progress * 0.5);
+                } else if (progress < 0.7) {
+                    foodBolus.position.set(0, 0.98 - (progress - 0.35) * 0.7, 0.52 - (progress - 0.35) * 1.6);
+                } else {
+                    foodBolus.position.set(0, 0.72, -0.05 - (progress - 0.7));
+                }
+                if (feedTimer <= 0) { foodBolus.visible = false; grainGroup.clear(); }
+            } else if (drinkTimer > 0) {
+                drinkTimer -= 0.016;
+                headGroup.rotation.x = 0.75;
+                if (drinkTimer <= 0) waterBowl.visible = false;
+            } else if (touchTimer > 0) {
+                touchTimer -= 0.02;
+                headGroup.rotation.x = Math.sin(touchTimer * 15) * 0.25;
+                leftWing.rotation.z = Math.sin(touchTimer * 12) * 0.35;
+                rightWing.rotation.z = -Math.sin(touchTimer * 12) * 0.35;
+            } else if (isFlying) {
+                headGroup.rotation.x = -0.1;
+                pigeonGroup.position.y = 0.65 + Math.sin(t * 6) * 0.2;
+                leftWing.rotation.z = Math.sin(t * 15) * 0.75;
+                rightWing.rotation.z = -Math.sin(t * 15) * 0.75;
+            } else {
+                headGroup.rotation.x = 0;
+                headGroup.rotation.y = Math.sin(t * 1.5) * 0.15;
+                headGroup.position.z = 0.7 + Math.sin(t * 4) * 0.03;
+                pigeonGroup.position.y = 0;
+                leftWing.rotation.z = 0;
+                rightWing.rotation.z = 0;
+            }
+
             controls.update();
             renderer.render(scene, camera);
         }
