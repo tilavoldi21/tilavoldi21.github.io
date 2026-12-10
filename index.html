@@ -5,14 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>3D Kabutar Anatomiyasi | Jonli Laboratoriya</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://cloudflare.com"></script>
-<script src="https://jsdelivr.net"></script>
-
+    <script src="https://unpkg.com"></script>
+    <script src="https://unpkg.com"></script>
 </head>
 <body>
     <div id="canvas-container"></div>
 
-    <!-- Yuqori panel -->
     <div class="top-bar">
         <div class="title-box">
             <h1>🕊️ 3D Kabutar Laboratoriyasi</h1>
@@ -21,7 +19,6 @@
         <button class="btn-icon" onclick="toggleFullscreen()" title="To'liq ekran">⛶</button>
     </div>
 
-    <!-- Organ haqida ma'lumot oynasi -->
     <div id="info-card">
         <div class="info-header">
             <span id="organ-system" class="badge">Tizim</span>
@@ -31,7 +28,6 @@
         <p id="organ-desc">Ma'lumot yuklanmoqda...</p>
     </div>
 
-    <!-- Pastki boshqaruv tugmalari -->
     <div class="controls-wrapper">
         <div class="panel-row">
             <button class="mode-btn action-btn" onclick="feedPigeon()">🌾 Don sepish</button>
@@ -49,7 +45,6 @@
         </div>
     </div>
 
-    <!-- Modullar ketma-ketligi -->
     <script src="js/data.js"></script>
     <script src="js/main.js"></script>
     <script src="js/pigeon.js"></script>
